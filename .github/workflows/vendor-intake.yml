@@ -9,22 +9,20 @@ jobs:
   vendor-intake:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    defaults:
-      run:
-        working-directory: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v4
+      - run: echo "WORKSPACE: ${{ github.workspace }}" && pwd && ls -la
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install msal openpyxl requests
-      - run: pwd && ls -la
+      - run: ls -la ${{ github.workspace }}
       - env:
           TENANT_ID: ${{ secrets.TENANT_ID }}
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
           USER_EMAIL: "abhijit.ash@cubeinvit.com"
-        run: python vendor_intake.py
+        run: python ${{ github.workspace }}/vendor_intake.py
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
