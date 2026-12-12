@@ -1,0 +1,29 @@
+name: Daily Vendor Intake
+
+on:
+  schedule:
+    - cron: '30 9 * * *'
+  workflow_dispatch:
+
+jobs:
+  vendor-intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: pip install msal openpyxl requests
+      - env:
+          TENANT_ID: ${{ secrets.TENANT_ID }}
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          USER_EMAIL: "abhijit.ash@cubeinvit.com"
+        run: python vendor_intake.py
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor-intake-logs
+          path: /tmp/vendor_intake.log
